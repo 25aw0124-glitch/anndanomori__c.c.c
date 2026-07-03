@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>アンダの森 ベビー＆キッズサービス</title>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { background: #fff; scroll-behavior: smooth; }
+
+    :root {
+      --green-dark:  #3a6b49;
+      --green-mid:   #4a7c59;
+      --green-light: #7ab88a;
+      --cream:       #ECF9FE;
+      --brown:       #3e2d1c;
+      --yellow:      #f9c846;
+    }
+
+    body {
+      font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+      background: var(--cream);
+      color: var(--brown);
+      max-width: 430px;
+      margin: 0 auto;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* ========== HEADER ========== */
+    header {
+      background: #FFFBE9;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      box-shadow: 0 3px 10px rgba(0,0,0,.25);
+    }
+    .hd-logo { height: 38px; object-fit: contain; display: block; }
+
+    /* 漢堡選單按鈕 */
+    .hd-burger {
+      width: 40px; height: 40px;
+      background: none; border: none;
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: center;
+      gap: 5px; cursor: pointer; padding: 4px;
+    }
+    .hd-burger span {
+      display: block; width: 24px; height: 2.5px;
+      background: var(--brown); border-radius: 2px;
+      transition: all .3s;
+    }
+
+    /* 全屏選單 overlay */
+    .nav-overlay {
+      position: fixed;
+      top: 0; bottom: 0;
+      left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 430px;
+      background: #FFFBE9;
+      z-index: 300;
+      display: flex; flex-direction: column;
+      align-items: stretch;
+      opacity: 0; pointer-events: none;
+      transition: opacity .25s;
+      overflow-y: auto;
+    }
+    .nav-overlay.open { opacity: 1; pointer-events: all; }
+
+    .nav-top {
+      display: flex; align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px 12px;
+    }
+    .nav-logo { height: 44px; object-fit: contain; }
+    .nav-close {
+      background: none; border: none;
+      color: var(--brown); font-size: 26px;
+      cursor: pointer; line-height: 1; padding: 4px;
+    }
+
+    .nav-links { flex: 1; padding: 8px 0 0; }
+    .nav-links a {
+      display: block;
+      color: var(--brown); text-decoration: none;
+      font-size: 15px; font-weight: 700;
+      padding: 17px 0;
+      margin: 0 28px;
+      border-bottom: 1px solid #d9d0be;
+      letter-spacing: .04em;
+      text-align: center;
+    }
+    .nav-links a:first-child { border-top: 1px solid #d9d0be; }
+    .nav-links a:active { opacity: .6; }
+
+    /* 選單底部樹木 */
+    .nav-footer {
+      display: flex; align-items: flex-end;
+      justify-content: space-between;
+      padding: 12px 0 0;
+      overflow: hidden;
+    }
+    .nav-footer img { height: 80px; opacity: .7; }
+
+    /* ========== HERO ========== */
+    .hero {
+      position: relative;
+      height: 290px;
+      background: #c8e6c9;
+      overflow: hidden;
+    }
+    .hero-photo {
+      width: 100%; height: 100%;
+      object-fit: cover; display: block;
+    }
+    .hero-wave {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      z-index: 5;
+      line-height: 0;
+    }
+    .hero-intro {
+      background: transparent;
+      display: flex; flex-direction: column;
+      align-items: center;
+      padding: 10px 0 30px;
+    }
+    .hero-logo { width: 76%; max-width: 300px; display: block; }
+    .hero-intro-txt {
+      font-size: 13px; line-height: 1.9; color: #444;
+      text-align: center;
+      padding: 16px 28px 20px;
+      max-width: 360px;
+    }
+    .scroll-indicator {
+      display: flex; flex-direction: column;
+      align-items: center; gap: 4px;
+      margin-top: 4px;
+      animation: scrollFloat 1.8s ease-in-out infinite;
+    }
+    .scroll-indicator span {
+      font-size: 11px; font-weight: 700;
+      letter-spacing: .15em; color: #4a7c59;
+    }
+    @keyframes scrollFloat {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(8px); }
+    }
+
+    /* ========== GRASS DIVIDER ========== */
+    .grass-div {
+      width: 100%; display: block;
+      margin-bottom: -4px; /* overlap fix */
+      image-rendering: pixelated;
+    }
+    .grass-div-flip { transform: scaleY(-1); margin-top: -4px; margin-bottom: 0; }
+
+    /* ========== TREE DECO ========== */
+    .tree-side {
+      position: absolute; bottom: 0;
+      height: 130px; opacity: .55;
+      pointer-events: none;
+    }
+    .tree-side.left  { left: -10px; }
+    .tree-side.right { right: -10px; transform: scaleX(-1); }
+
+    /* ========== BUNTING ========== */
+    .bunting-wrap {
+      overflow: hidden;
+      line-height: 0;
+      margin: -2px 0;
+    }
+    .bunting-wrap img { width: 100%; display: block; height: 80px; object-fit: contain; object-position: center; }
+
+    /* ========== SECTION COMMONS ========== */
+    section { padding: 0 0 24px; position: relative; }
+    .bg-cream  { background: var(--cream); }
+    .bg-green  { background: #eef6ef; }
+    .bg-white  { background: #fff; }
+
+    .sec-head {
+      display: flex; align-items: center; gap: 10px;
+      padding: 20px 14px 12px;
+    }
+    .sec-icon {
+      width: 42px; height: 42px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; flex-shrink: 0;
+    }
+    .ic-y  { background: #fde68a; }
+    .ic-g  { background: #bbf7d0; }
+    .ic-b  { background: #bfdbfe; }
+    .ic-p  { background: #fecdd3; }
+    .ic-o  { background: #fed7aa; }
+    .ic-v  { background: #e9d5ff; }
+
+    .sec-title { font-size: 17px; font-weight: 900; color: var(--green-dark); line-height: 1.3; }
+    .sec-title small { font-size: 10px; font-weight: 500; color: var(--green-light); display: block; }
+
+    /* ========== WIDE CARD ========== */
+    .wcard { background: #fff; border-radius: 16px; overflow: hidden; margin: 0 14px 10px; box-shadow: 0 3px 10px rgba(0,0,0,.09); }
+    .wcard img { width: 100%; height: 190px; object-fit: cover; display: block; }
+    .wcard-body { padding: 12px 14px 14px; }
+    .wcard-title { font-size: 15px; font-weight: 900; color: var(--green-dark); }
+    .wcard-desc  { font-size: 12px; color: #555; margin-top: 5px; line-height: 1.75; }
+
+    /* ========== 2-COL GRID ========== */
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 14px; }
+    .scard { background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+    .scard img { width: 100%; height: 115px; object-fit: cover; display: block; }
+    .scard-body { padding: 8px 10px 10px; }
+    .scard-title { font-size: 12px; font-weight: 700; color: var(--green-dark); line-height: 1.4; }
+    .scard-desc  { font-size: 10px; color: #666; margin-top: 3px; line-height: 1.5; }
+
+    /* ========== H-SCROLL ========== */
+    .hscroll { display: flex; gap: 10px; padding: 0 14px; overflow-x: auto; scrollbar-width: none; }
+    .hscroll::-webkit-scrollbar { display: none; }
+    .hcard { flex-shrink: 0; width: 155px; background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+    .hcard img { width: 100%; height: 115px; object-fit: cover; display: block; }
+    .hcard-label { font-size: 11px; font-weight: 700; color: var(--green-dark); padding: 7px 9px 9px; line-height: 1.4; }
+
+    /* ========== STEP FLOW ========== */
+    .steps { padding: 0 14px; }
+    .step { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 10px; }
+    .step-n { width: 34px; height: 34px; border-radius: 50%; background: var(--green-mid); color: #fff; font-weight: 900; font-size: 15px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .step-c { flex: 1; }
+    .step-t { font-size: 14px; font-weight: 700; color: var(--green-dark); }
+    .step-d { font-size: 11px; color: #666; margin-top: 2px; line-height: 1.5; }
+    .step-arr { text-align: center; font-size: 18px; color: #a3c9a8; margin-bottom: 4px; }
+
+    /* ========== INFO BOX ========== */
+    .ibox { background: #e8f5e9; border-left: 4px solid var(--green-mid); border-radius: 0 10px 10px 0; padding: 10px 14px; margin: 0 14px 10px; font-size: 12px; line-height: 1.75; }
+    .ibox strong { color: var(--green-dark); }
+
+    /* ========== TAGS ========== */
+    .tag { display: inline-block; background: #d4edda; color: var(--green-dark); border-radius: 10px; padding: 2px 10px; font-size: 10px; font-weight: 700; margin: 2px 2px 0 0; }
+
+    /* ========== NOTICE LIST ========== */
+    .nlist { padding: 0 14px; list-style: none; }
+    .nlist li { display: flex; gap: 8px; font-size: 12px; line-height: 1.65; padding: 8px 0; border-bottom: 1px dashed #d4c9a8; }
+    .nlist li:last-child { border-bottom: none; }
+    .nlist li::before { content: '🌿'; flex-shrink: 0; }
+
+    /* ========== TIMETABLE ========== */
+    .ttable { margin: 0 14px; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+    .trow { display: flex; border-bottom: 1px solid #e5e5e5; }
+    .trow:last-child { border-bottom: none; }
+    .tcell { padding: 10px 12px; font-size: 12px; line-height: 1.5; }
+    .tcell.tm { background: var(--green-mid); color: #fff; font-weight: 700; width: 88px; flex-shrink: 0; }
+    .tcell.ev { background: #fff; flex: 1; }
+    .tcell.ev strong { color: var(--green-dark); display: block; font-size: 13px; }
+
+    /* ========== MAP ========== */
+    .map-img { width: 100%; border-radius: 14px; box-shadow: 0 4px 14px rgba(0,0,0,.14); display: block; }
+
+    /* ========== TREES ROW ========== */
+    .trees-row { display: flex; justify-content: center; gap: 0; padding: 8px 14px 0; }
+    .trees-row img { width: 100%; display: block; }
+
+    /* ========== CTA ========== */
+    .cta-wrap { padding: 14px 14px 0; }
+    .cta-btn {
+      display: block; background: linear-gradient(135deg, var(--green-mid), var(--green-dark));
+      color: #fff; text-decoration: none; font-size: 15px; font-weight: 900;
+      padding: 15px 0; border-radius: 30px; text-align: center;
+      letter-spacing: .08em; box-shadow: 0 5px 16px rgba(45,90,61,.35);
+    }
+    .cta-btn small { font-size: 10px; font-weight: 400; opacity: .8; display: block; margin-top: 3px; }
+    .tel-btn {
+      display: block; margin-top: 10px; background: #fff; color: var(--green-mid);
+      border: 2px solid var(--green-mid); border-radius: 30px;
+      padding: 12px 0; font-size: 14px; font-weight: 700; text-align: center; text-decoration: none;
+    }
+
+    /* ===== お祝い・記念日 ===== */
+    .iwai-section {
+      position: relative;
+      background: #1c3a2c;
+      padding: 56px 0 0;
+      overflow: hidden;
+    }
+    .iwai-firework {
+      position: absolute;
+      pointer-events: none;
+      opacity: .55;
+    }
+    .iwai-firework.f1 { width: 110px; top: 8px; right: 6px; }
+    .iwai-firework.f2 { width: 85px; top: 90px; left: 6px; opacity: .4; }
+    .iwai-firework.f3 { width: 120px; bottom: 70px; right: 4px; }
+    .iwai-firework.f4 { width: 90px; bottom: 20px; left: 6px; opacity: .45; }
+
+    .iwai-title {
+      position: relative; z-index: 2;
+      text-align: center;
+      font-size: 22px; font-weight: 900;
+      color: #fff;
+      padding: 0 0 22px;
+      letter-spacing: .08em;
+    }
+    .iwai-img-wrap {
+      position: relative; z-index: 2;
+      padding: 0 16px; margin-bottom: 20px;
+    }
+    .iwai-img-wrap img {
+      width: 100%; height: 170px;
+      object-fit: cover; border-radius: 80px;
+      display: block;
+    }
+    .iwai-intro {
+      position: relative; z-index: 2;
+      font-size: 13px; line-height: 1.9; color: #fff;
+      text-align: center;
+      padding: 0 26px; margin-bottom: 24px;
+    }
+    .iwai-sub {
+      position: relative; z-index: 2;
+      text-align: center;
+      font-size: 17px; color: #fff;
+      font-weight: 700;
+      opacity: .85;
+      margin-bottom: 14px;
+      letter-spacing: .05em;
+    }
+    .iwai-card {
+      position: relative; z-index: 2;
+      background: #fff;
+      border-radius: 18px;
+      padding: 20px 16px 22px;
+      margin: 0 16px 20px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    }
+    .iwai-card-title {
+      text-align: center;
+      font-size: 17px; font-weight: 900;
+      color: #cb2222;
+      margin-bottom: 6px;
+      line-height: 1.5;
+    }
+    .iwai-card-tag {
+      text-align: center;
+      font-size: 15px; font-weight: 700;
+      color: #cb2222;
+      margin-bottom: 8px;
+    }
+    .iwai-bunting-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      padding: 6px 0;
+    }
+    .iwai-bunting-row img {
+      width: 32%;
+      margin: 0 2px;
+      display: block;
+    }
+    .iwai-card-desc {
+      font-size: 13px; line-height: 1.85;
+      color: #3e2d1c;
+      margin-bottom: 16px;
+    }
+    .iwai-card-desc .red-txt { color: #cb2222; }
+    .iwai-card-price {
+      text-align: center;
+      font-size: 17px; color: #3e2d1c;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .iwai-card-price .price-num {
+      font-size: 24px;
+      font-weight: 900;
+      color: #cb2222;
+    }
+    .iwai-card-btn {
+      display: block;
+      text-align: center;
+      background: #1c3a2c;
+      color: #fff; text-decoration: none;
+      font-size: 13px; font-weight: 700;
+      padding: 12px 0;
+      border-radius: 30px;
+      letter-spacing: .05em;
+    }
+    .iwai-wave-bottom {
+      display: block;
+      width: 100%;
+      margin-top: 20px;
+    }
+
+    /* ===== 旅のタイムスケジュール ===== */
+    .tabi-section {
+      position: relative;
+      background: #ECF9FE;
+      padding: 16px 0 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .tabi-sky {
+      position: relative;
+      min-height: 0;
+      overflow: hidden;
+      padding-bottom: 0;
+    }
+    .tabi-cloud-bg {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .tabi-title {
+      position: relative; z-index: 2;
+      text-align: center;
+      font-size: 22px; font-weight: 900;
+      color: #3e2d1c;
+      line-height: 1.5;
+      margin-bottom: 4px;
+      letter-spacing: .05em;
+    }
+    .tabi-sub {
+      position: relative; z-index: 2;
+      text-align: center;
+      font-size: 13px; line-height: 1.6;
+      color: #555;
+      margin: 0;
+    }
+    /* 電車（横スクロール）*/
+    .tabi-train-area {
+      position: relative;
+      z-index: 2;
+      margin-top: -16px;
+      width: 100%;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+      touch-action: pan-x;
+    }
+    .tabi-train-area.grabbing { cursor: grabbing; }
+    .tabi-train-slider {
+      display: flex;
+      align-items: flex-end;
+      width: max-content;
+      height: 680px;
+      will-change: transform;
+    }
+    .tabi-train-img {
+      height: 800px;
+      width: auto;
+      display: block;
+      pointer-events: none;
+      margin-left: 14px;
+      margin-bottom: -108px;
+      flex-shrink: 0;
+    }
+    .tabi-train-end {
+      flex-shrink: 0;
+      width: 300px;
+      display: block;
+    }
+    .tabi-drag-hint {
+      position: absolute;
+      bottom: 58px;
+      right: 14px;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      background: rgba(255,255,255,0.82);
+      border-radius: 20px;
+      padding: 8px 10px 6px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+      animation: dragHintSlide 1.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .tabi-drag-hint span {
+      font-size: 9px;
+      font-weight: 700;
+      color: #3a6b49;
+      letter-spacing: .08em;
+    }
+    @keyframes dragHintSlide {
+      0%, 100% { transform: translateX(0); opacity: 1; }
+      40%       { transform: translateX(6px); opacity: 0.7; }
+      70%       { transform: translateX(-3px); opacity: 1; }
+    }
+    .tabi-drag-hint.hidden { display: none; }
+    .tabi-rail-fixed {
+      width: 100%;
+      height: 50px;
+      background-image: url('img/線路.png');
+      background-repeat: repeat-x;
+      background-size: auto 50px;
+      background-position: left center;
+    }
+    .tabi-grass {
+      position: relative;
+      width: 100%; display: block;
+      z-index: 3;
+      margin-top: -36px;
+    }
+
+    /* ========== 探検マップ ========== */
+    .map-section {
+      position: relative;
+      background:
+        radial-gradient(ellipse 90% 55% at 50% 0%, rgba(255,220,60,0.28) 0%, rgba(255,200,40,0.10) 45%, transparent 72%),
+        radial-gradient(ellipse 50% 30% at 50% 0%, rgba(255,240,140,0.22) 0%, transparent 60%),
+        #FFFBE9;
+      overflow: hidden;
+      padding: 0;
+    }
+    .map-wave-top {
+      display: block; width: 100%; margin-bottom: -2px;
+    }
+    .map-leaf {
+      position: absolute;
+      opacity: .75;
+      pointer-events: none;
+    }
+    .map-leaf-tl { width: 64px; top: 70px; left: -8px; transform: rotate(30deg); }
+    .map-leaf-tr { width: 52px; top: 55px; right: -6px; transform: rotate(-140deg); }
+    .map-leaf-bl { width: 50px; bottom: 80px; left: 4px; transform: rotate(-20deg); }
+    .map-leaf-br { width: 58px; bottom: 60px; right: -4px; transform: rotate(160deg); }
+    .map-title {
+      text-align: center;
+      font-size: 26px; font-weight: 900;
+      color: #3e2d1c;
+      line-height: 1.4;
+      margin: 20px 0 8px;
+      position: relative; z-index: 1;
+      letter-spacing: .05em;
+    }
+    .map-sub {
+      text-align: center;
+      font-size: 14px; color: #666;
+      margin: 0 0 20px;
+      position: relative; z-index: 1;
+    }
+    .map-frame-wrap {
+      padding: 16px 16px 52px;
+      position: relative; z-index: 1;
+    }
+    .map-frame {
+      border: 8px solid #7a5230;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 6px 20px rgba(0,0,0,.2);
+    }
+    .map-img { width: 100%; display: block; }
+    .map-grass {
+      width: 100%; display: block;
+      margin-top: -24px;
+      position: relative; z-index: 2;
+    }
+
+    /* ========== FOOTER ========== */
+    footer {
+      background: var(--green-dark);
+      color: #c8e6c9; text-align: center;
+      padding: 26px 16px 40px;
+      position: relative; overflow: hidden;
+    }
+    footer .ft-logo { font-size: 20px; font-weight: 900; color: #fff; margin-bottom: 8px; }
+    footer p { font-size: 11px; line-height: 1.9; }
+    footer a { color: #a5d6a7; text-decoration: none; }
+    .ft-tree { position: absolute; bottom: 0; height: 90px; opacity: .25; }
+    .ft-tree.l { left: 0; }
+    .ft-tree.r { right: 0; transform: scaleX(-1); }
+
+    /* ========== DIVIDER LEAF ========== */
+    .leaf-div { text-align: center; font-size: 20px; color: var(--green-mid); padding: 4px 0 8px; }
+
+    /* ========== SUB LABEL ========== */
+    .sub-lbl { font-size: 13px; font-weight: 700; color: var(--green-mid); padding: 0 14px 8px; display: flex; align-items: center; gap: 6px; }
+    .sub-lbl::before { content: ''; width: 4px; height: 16px; background: var(--green-mid); border-radius: 2px; flex-shrink: 0; }
+
+    p.body-txt { font-size: 13px; line-height: 1.85; color: #555; padding: 0 16px 14px; }
+
+    /* ===== 満喫するポイント ===== */
+    .manki-section {
+      position: relative;
+      background: #C4956A;
+      padding: 36px 0 0;
+      overflow: hidden;
+    }
+    .manki-wave {
+      display: block;
+      width: 100%;
+      margin-top: 60px;
+      line-height: 0;
+    }
+    .manki-grass-top { display: none; }
+    .manki-title {
+      text-align: center;
+      font-size: 22px; font-weight: 900;
+      color: #fff;
+      padding: 24px 0 36px;
+      letter-spacing: .05em;
+    }
+    .manki-slider-wrap {
+      display: flex; align-items: center;
+      gap: 8px; padding: 0 8px;
+      position: relative;
+      overflow: visible;
+    }
+    .manki-arrow {
+      background: none; border: none;
+      color: #fff; font-size: 36px;
+      cursor: pointer; flex-shrink: 0;
+      width: 30px; opacity: .8;
+      padding: 0; line-height: 1;
+    }
+    .manki-slider {
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+      border-radius: 18px;
+    }
+    .manki-track {
+      display: flex;
+      transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
+      will-change: transform;
+    }
+    .manki-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 22px 16px 80px;
+      position: relative;
+      min-height: 560px;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.18);
+      flex-shrink: 0;
+      width: 100%;
+    }
+    .manki-badge {
+      display: inline-block;
+      background: #4a7c59; color: #fff;
+      font-size: 14px; font-weight: 900;
+      padding: 6px 16px; border-radius: 20px;
+      letter-spacing: .08em; margin-bottom: 14px;
+    }
+    .manki-card-lead {
+      font-size: 18px; font-weight: 900;
+      color: #3e2d1c; margin-bottom: 14px;
+      line-height: 1.5;
+      text-align: center;
+    }
+    .manki-card-img {
+      width: 100%; border-radius: 12px;
+      object-fit: cover; height: 190px;
+      display: block; margin-bottom: 14px;
+    }
+    .manki-card-desc {
+      font-size: 15px; color: #555;
+      line-height: 1.75;
+    }
+    .manki-frog { display: none; }
+    .manki-frog-fixed {
+      position: absolute;
+      bottom: -20px; right: 26px;
+      width: 90px; z-index: 100;
+      transform: rotate(-18deg);
+      filter: drop-shadow(3px 4px 8px rgba(0,0,0,0.25));
+      pointer-events: none;
+    }
+
+    /* ===== LAUNDRY SECTION ===== */
+    .laundry-section {
+      position: relative;
+      background: transparent;
+      padding: 24px 20px 100px;
+      overflow: hidden;
+    }
+    .laundry-tree {
+      position: absolute;
+      right: -20px; top: 0;
+      height: 100%;
+      opacity: .92;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .laundry-grass {
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .laundry-title {
+      font-size: 26px; font-weight: 900;
+      color: var(--brown); margin-bottom: 12px;
+      position: relative; z-index: 1;
+    }
+    .laundry-row {
+      display: flex; align-items: flex-start;
+      gap: 10px; margin-bottom: 16px;
+      position: relative; z-index: 1;
+    }
+    .laundry-txt {
+      width: 50%; font-size: 11px; line-height: 1.6; color: #444;
+      flex-shrink: 0; padding-top: 4px;
+    }
+    .laundry-img {
+      width: 40%;
+      flex-shrink: 0;
+      border-radius: 12px;
+      object-fit: cover;
+      aspect-ratio: 4/3;
+    }
+    .laundry-row:nth-child(odd)  .laundry-img { transform: translateX(8px); }
+    .laundry-row:nth-child(even) .laundry-img { transform: translateX(-8px); }
+    .laundry-rows-wrap {
+      display: flex; flex-direction: column;
+      justify-content: space-between;
+      min-height: 560px;
+      position: relative; z-index: 1;
+    }
+    .laundry-last {
+      font-size: 12px; line-height: 1.8; color: #444;
+      width: 55%;
+    }
+
+    /* ===== FEAT SECTION (アメニティ風) ===== */
+    .feat-section {
+      position: relative;
+      background: transparent;
+      padding: 36px 0 40px;
+      overflow: hidden;
+      text-align: center;
+    }
+    .feat-cloud {
+      position: absolute;
+      opacity: 0.7;
+      pointer-events: none;
+    }
+    .fc1 { width: 130px; top: 10px;  left: -30px; }
+    .fc2 { width: 100px; top: 30px;  right: -20px; }
+    .fc3 { width: 120px; top: 200px; right: -25px; }
+    .fc4 { width: 110px; top: 420px; left: -20px; }
+
+    .feat-title {
+      font-size: 24px; font-weight: 900;
+      color: var(--brown); line-height: 1.5;
+      margin-bottom: 18px;
+      letter-spacing: .02em;
+    }
+    .feat-intro {
+      font-size: 13px; line-height: 1.85; color: #555;
+      padding: 0 28px; margin-bottom: 28px;
+    }
+    .feat-products {
+      display: flex; justify-content: center;
+      align-items: flex-end; gap: 16px;
+      padding: 0 20px; margin-bottom: 16px;
+    }
+    .feat-products img {
+      width: 46%; object-fit: contain; max-height: 140px;
+    }
+    .feat-sublabel {
+      font-size: 14px; font-weight: 700;
+      color: var(--brown); margin-bottom: 10px;
+    }
+    .feat-desc {
+      font-size: 12px; line-height: 1.85; color: #555;
+      padding: 0 28px; margin-bottom: 32px;
+    }
+    .feat-img-center {
+      display: flex; justify-content: center;
+      padding: 0 40px; margin-bottom: 16px;
+    }
+    .feat-img-center img {
+      width: 60%; object-fit: contain; max-height: 160px;
+    }
+    .feat-products2 {
+      display: flex; align-items: center;
+      gap: 12px; padding: 0 20px; margin-bottom: 16px;
+    }
+    .fp-left { flex: 1.2; }
+    .fp-left img { width: 100%; object-fit: contain; max-height: 130px; }
+    .fp-right { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+    .fp-right img { width: 100%; object-fit: contain; max-height: 65px; }
+    .feat-list {
+      list-style: none; padding: 0;
+      text-align: center; margin-top: -16px; margin-bottom: 28px;
+    }
+    .feat-list li { font-size: 12px; color: #555; line-height: 2; }
+  </style>
+</head>
+<body>
+
+<!-- ====== NAV OVERLAY ====== -->
+<div class="nav-overlay" id="navOverlay">
+  <div class="nav-top">
+    <img class="nav-logo" src="img/ロゴ.png" alt="アンダの森">
+    <button class="nav-close" id="navClose">✕</button>
+  </div>
+  <nav class="nav-links">
+    <a href="#sec-top">トップ</a>
+    <a href="#sec-amenity">お子様専用アメニティ・貸出品</a>
+    <a href="#sec-laundry">無料ランドリー</a>
+    <a href="#sec-manki">満喫するポイント</a>
+    <a href="#sec-iwai">おすすめ宿泊プラン</a>
+    <a href="#sec-tabi">旅のタイムスケジュール</a>
+    <a href="#sec-map">アンダの森探検マップ</a>
+  </nav>
+  <div class="nav-footer">
+    <img src="img/螢幕擷取畫面 2026-05-13 193911.png" alt="" style="width:45%;">
+    <img src="img/螢幕擷取畫面 2026-05-13 193924.png" alt="" style="width:45%;">
+  </div>
+</div>
+
+<!-- ====== HEADER ====== -->
+<header>
+  <img class="hd-logo" src="img/ロゴ.png" alt="アンダの森">
+  <button class="hd-burger" id="burgerBtn" aria-label="メニューを開く">
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+</header>
+
+<script>
+  const burgerBtn = document.getElementById('burgerBtn');
+  const navOverlay = document.getElementById('navOverlay');
+  const navClose = document.getElementById('navClose');
+  burgerBtn.addEventListener('click', () => navOverlay.classList.add('open'));
+  navClose.addEventListener('click', () => navOverlay.classList.remove('open'));
+  navOverlay.addEventListener('click', (e) => {
+    if (e.target === navOverlay) navOverlay.classList.remove('open');
+  });
+  // リンククリック時に選單を閉じる
+  document.querySelectorAll('.nav-links a').forEach(a => {
+    a.addEventListener('click', () => navOverlay.classList.remove('open'));
+  });
+</script>
+
+<!-- ====== HERO ====== -->
+<div class="hero" id="sec-top">
+  <img class="hero-photo" src="img/メインビジュアル.png" alt="子どもたちが遊ぶ様子">
+
+
+  <!-- 波浪（疊在圖片底部）-->
+  <div class="hero-wave">
+    <svg viewBox="0 0 430 70" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="width:100%;height:70px;display:block;">
+      <path d="M0,45 C60,5 130,65 220,30 C290,5 370,60 430,25 L430,70 L0,70 Z" fill="#ECF9FE"/>
+    </svg>
+  </div>
+</div>
+
+<!-- ベビー＆キッズサービス タイトル + イントロ -->
+<section class="hero-intro">
+  <img class="hero-logo" src="img/ベビー＆キッズサービス.png" alt="ベビー＆キッズサービス">
+  <p class="hero-intro-txt">
+    アンダの森では、お子さま連れでも安心してご利用いただけるよう、赤ちゃんとママ・パパをサポートするサービスなど、家族みんなが安心して楽しめるリゾートステイをご案内いたします。
+  </p>
+  <div class="scroll-indicator">
+    <svg width="32" height="28" viewBox="0 0 32 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M4 4 L16 16 L28 4" stroke="#4a7c59" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M4 13 L16 25 L28 13" stroke="#4a7c59" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span>SCROLL</span>
+  </div>
+</section>
+
+<!-- ====== アメニティ ====== -->
+<section class="feat-section" id="sec-amenity">
+  <!-- 雲朵背景 -->
+  <img class="feat-cloud fc1" src="img/cloud3.png" alt="">
+  <img class="feat-cloud fc2" src="img/cloud5.png" alt="">
+  <img class="feat-cloud fc3" src="img/cloud1.png" alt="">
+  <img class="feat-cloud fc4" src="img/cloud7.png" alt="">
+
+  <h2 class="feat-title">お子様専用<br>アメニティ・貸出品</h2>
+  <p class="feat-intro">「パパとママの荷物を少しでも減らしたい」そんな想いから、お子様用のアメニティや貸出備品を充実させております。</p>
+
+  <!-- 貸出アイテム：ベッドガード左 ＋ ベビーベッド右 -->
+  <div class="feat-products">
+    <img src="img/用品 - 複製 (2).png" alt="ベッドガード">
+    <img src="img/用品 - 複製 (3).png" alt="ベビーベッド">
+  </div>
+  <p class="feat-sublabel">安心の貸出アイテム</p>
+  <p class="feat-desc">赤ちゃんがぐっすり眠れる「ベビーベッド」や、寝返りが多いお子様も安心の「ベッドガード」を無料で貸し出しております。</p>
+
+  <!-- 館内着 -->
+  <div class="feat-img-center">
+    <img src="img/用品 - 複製.png" alt="館内着">
+  </div>
+  <p class="feat-sublabel">お子様にぴったりの館内着</p>
+  <p class="feat-desc">
+    お揃いの館内着で、旅の思い出を彩りませんか？小さなお子様から中高生まで対応できるサイズ展開です。
+  </p>
+  <ul class="feat-list">
+    <li>SSSSサイズ（100〜120cm）</li>
+    <li>SSSサイズ（120〜135cm）</li>
+    <li>SSサイズ（130〜145cm）</li>
+    <li>Sサイズ（145〜160cm）</li>
+  </ul>
+
+  <!-- お子様用アメニティ一式 -->
+  <div class="feat-img-center">
+    <img src="img/その他お子様用アメニティ.png" alt="お子様用アメニティ一式">
+  </div>
+  <p class="feat-sublabel">お子様用アメニティ一式</p>
+  <p class="feat-desc">沐浴用品・Milton除菌セット・おむつ用ゴミ箱など、赤ちゃんのお世話に必要なものを幅広くご用意しております。</p>
+</section>
+
+<!-- ====== ランドリー ====== -->
+<section class="laundry-section" id="sec-laundry">
+  <!-- 右側の木の装飾 -->
+  <img class="laundry-tree" src="img/木.png" alt="">
+  <!-- 木の下に草 -->
+  <img class="laundry-grass" src="img/草.png" alt="">
+
+  <h2 class="laundry-title">無料ランドリー</h2>
+
+  <div class="laundry-rows-wrap">
+    <div class="laundry-row">
+      <p class="laundry-txt">旅行中に汗をかいたり、お子さまのお洋服が汚れてしまってもご安心ください。</p>
+      <img class="laundry-img" src="img/螢幕擷取畫面 2026-05-07 095743.png" alt="洗濯機">
+    </div>
+
+    <div class="laundry-row">
+      <p class="laundry-txt">フォレスト館D棟1階には、24時間ご利用いただける無料ランドリーをご用意しております。</p>
+      <img class="laundry-img" src="img/螢幕擷取畫面 2026-05-07 095840.png" alt="洗剤パック">
+    </div>
+
+    <div class="laundry-row">
+      <p class="laundry-txt">洗剤・柔軟剤も豊富な種類を取り揃えておりますので、荷物を減らして気軽にご滞在いただけます。</p>
+      <img class="laundry-img" src="img/螢幕擷取畫面 2026-05-07 095855.png" alt="洗剤各種">
+    </div>
+
+    <div class="laundry-row">
+      <p class="laundry-txt">また、客室「離れヴィラスイート」では、室内専用ランドリーも完備。</p>
+      <img class="laundry-img" src="img/螢幕擷取畫面 2026-05-07 095847.png" alt="室内ランドリー">
+    </div>
+
+    <p class="laundry-last">ご家族のペースで、快適にお洗濯していただけます。</p>
+  </div>
+</section>
+
+<!-- ====== 満喫するポイント ====== -->
+<section class="manki-section" id="sec-manki">
+  <!-- 上部の草 -->
+  <img class="manki-grass-top" src="img/草.png" alt="">
+
+  <h2 class="manki-title">満喫するポイント</h2>
+
+  <!-- スライダー -->
+  <div class="manki-slider-wrap">
+    <button class="manki-arrow left" id="mankiPrev">&#8249;</button>
+    <div class="manki-slider" id="mankiSlider">
+    <div class="manki-track" id="mankiTrack">
+
+      <!-- Slide 1 -->
+      <div class="manki-card">
+        <span class="manki-badge">HIGHLIGHTS 1</span>
+        <p class="manki-card-lead">お帰りの際の「洗濯」がおすすめ！</p>
+        <img class="manki-card-img" src="img/螢幕擷取畫面 2026-05-07 095743.png" alt="ランドリー">
+        <p class="manki-card-desc">24時間利用できる無料ランドリー。チェックアウト後も利用できて嬉しいと定評をいただいています。</p>
+      </div>
+
+      <!-- Slide 2 -->
+      <div class="manki-card">
+        <span class="manki-badge">HIGHLIGHTS 2</span>
+        <p class="manki-card-lead">最大26時間のロングステイ！</p>
+        <img class="manki-card-img" src="img/チェックアウト後も遊べる.png" alt="ロングステイ">
+        <p class="manki-card-desc">
+          「チェックイン前」も「チェックアウト後」も、館内の遊具施設をご利用いただけます。<br><br>
+          <strong>チェックイン前：</strong> 12:00から利用OK<br>
+          <strong>チェックアウト後：</strong> 14:00まで利用OK<br><br>
+          <span style="color:#CB2222;">（例：12時イン〜翌14時アウトの場合、最大26時間も滞在可能です！）</span>
+        </p>
+      </div>
+
+      <!-- Slide 3 -->
+      <div class="manki-card">
+        <span class="manki-badge">HIGHLIGHTS 3</span>
+        <p class="manki-card-lead">公式サイト予約限定<br>「3大スペシャル特典」</p>
+        <img class="manki-card-img" src="img/バイキング.png" alt="特典">
+        <p class="manki-card-desc">
+          公式サイトからご予約いただいたお客様には、周辺施設で使える総額3,000円相当以上の特典をプレゼントしております。<br><br>
+          <span style="color:#CB2222;">🎁 パセラリゾーツにて2,000円お食事券配布<br>
+          🎁 愛犬の駅 伊豆高原にてドリンク無料券配布（800円以内）<br>
+          🎁 アンダリゾート伊豆高原にて滝の見える温泉展望風呂入浴券配布</span>
+        </p>
+      </div>
+
+    </div>
+    </div>
+    <button class="manki-arrow right" id="mankiNext">&#8250;</button>
+
+    <!-- カエルマスコット（カードの右下角に固定）-->
+    <img class="manki-frog-fixed" src="img/カエル.png" alt="カエル">
+  </div>
+
+  <!-- 下部波浪 -->
+  <svg class="manki-wave" viewBox="0 0 430 80" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="height:80px;">
+    <path d="M0,40 C60,0 130,75 220,35 C300,0 370,70 430,30 L430,80 L0,80 Z" fill="#1c3a2c"/>
+    <path d="M0,40 C60,0 130,75 220,35 C300,0 370,70 430,30" fill="none" stroke="#FFFBE9" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+  </svg>
+</section>
+
+<!-- ====== お祝い・記念日 ====== -->
+<section class="iwai-section" id="sec-iwai">
+  <!-- 花火装飾 -->
+  <img class="iwai-firework f1" src="img/花火1.png" alt="">
+  <img class="iwai-firework f2" src="img/花火2.png" alt="">
+  <img class="iwai-firework f3" src="img/花火3.png" alt="">
+  <img class="iwai-firework f4" src="img/花火3.png" alt="">
+
+  <h2 class="iwai-title">お祝い・記念日</h2>
+
+  <div class="iwai-img-wrap">
+    <img src="img/お祝い・記念日_画像.png" alt="お祝い・記念日">
+  </div>
+
+  <p class="iwai-intro">
+    お子さまのお誕生日やご入園・ご卒園<br>
+    など、ご家族の大切な記念日を彩る<br>
+    宿泊プランをご用意しております。
+  </p>
+
+  <p class="iwai-sub">おすすめ宿泊プラン</p>
+
+  <!-- カード1 -->
+  <div class="iwai-card">
+    <p class="iwai-card-title">【ニューブロック★ファミリープラン】</p>
+    <p class="iwai-card-tag">お子様連れでも安心！</p>
+    <div class="iwai-bunting-row">
+      <img src="img/螢幕擷取畫面 2026-05-13 194255.png" alt="" style="transform:rotate(-20deg);">
+      <img src="img/螢幕擷取畫面 2026-05-13 194255.png" alt="" style="transform:rotate(-20deg);">
+      <img src="img/螢幕擷取畫面 2026-05-13 194255.png" alt="" style="transform:rotate(-20deg);">
+    </div>
+    <p class="iwai-card-desc">2歳から遊べる知育ブロック玩具、Gakkenニューブロックが無料でついたプランです。お子さまの創造力と探求力を育くむニューブロックを、是非、この機会にお遊びください^^</p>
+    <p class="iwai-card-price">お一人様<span class="price-num">23,300</span>円</p>
+    <a href="#" class="iwai-card-btn">ご予約はこちら &#8250;</a>
+  </div>
+
+  <!-- カード2 -->
+  <div class="iwai-card">
+    <p class="iwai-card-title">【記念日プラン】</p>
+    <p class="iwai-card-tag">お祝いサプライズ付！</p>
+    <div class="iwai-bunting-row">
+      <img src="img/螢幕擷取畫面 2026-05-13 194325.png" alt="" style="transform:rotate(20deg);">
+      <img src="img/螢幕擷取畫面 2026-05-13 194325.png" alt="" style="transform:rotate(20deg);">
+      <img src="img/螢幕擷取畫面 2026-05-13 194325.png" alt="" style="transform:rotate(20deg);">
+    </div>
+    <p class="iwai-card-desc">
+      <span class="red-txt">お祝いケーキ</span>付プラン！<br>
+      大切なお子様のお誕生日に♪<br>
+      <span class="red-txt">サプライズ</span>の内容はヒ・ミ・ツです♪
+    </p>
+    <p class="iwai-card-price">お一人様<span class="price-num">22,300</span>円</p>
+    <a href="#" class="iwai-card-btn">ご予約はこちら &#8250;</a>
+  </div>
+
+  <!-- 下部波浪 -->
+  <svg class="iwai-wave-bottom" viewBox="0 0 430 70" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="height:70px;">
+    <path d="M0,35 C80,70 160,5 250,30 C330,50 380,15 430,35 L430,70 L0,70 Z" fill="#ECF9FE"/>
+    <path d="M0,35 C80,70 160,5 250,30 C330,50 380,15 430,35" fill="none" stroke="#FFFBE9" stroke-width="8" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+  </svg>
+</section>
+
+<!-- ====== 旅のタイムスケジュール ====== -->
+<section class="tabi-section" id="sec-tabi">
+  <!-- 空エリア（雲はこの中だけに表示） -->
+  <div class="tabi-sky">
+    <img class="tabi-cloud-bg" src="img/雲_背景.png" alt="">
+    <h2 class="tabi-title">旅の<br>タイムスケジュール</h2>
+    <p class="tabi-sub">家族との思い出を乗せて、<br>アンダの森へ出発。</p>
+  </div>
+
+  <!-- 横スクロールできる電車（線路に車輪が密着）-->
+  <div class="tabi-train-area" id="tabiTrainArea">
+    <div class="tabi-drag-hint" id="tabiDragHint">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+        <path d="M6 14 L22 14 M16 8 L22 14 L16 20" stroke="#3a6b49" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>スワイプ</span>
+    </div>
+    <div class="tabi-train-slider" id="tabiTrainSlider">
+      <img class="tabi-train-img" src="img/火車_変換.png" alt="旅のタイムスケジュール電車" draggable="false">
+      <span class="tabi-train-end"></span>
+    </div>
+    <div class="tabi-rail-fixed"></div>
+  </div>
+
+  <!-- 手前の草 -->
+  <img class="tabi-grass" src="img/草.png" alt="">
+</section>
+
+<script>
+  // 電車：transformで横スライド（鐵軌固定）+ 車廂スナップ
+  (() => {
+    const area = document.getElementById('tabiTrainArea');
+    const slider = document.getElementById('tabiTrainSlider');
+    let isDragging = false, startX = 0, currentX = 0;
+    // 各車廂の中心をビューポート中央(215px)に合わせたスナップ位置
+    const SNAPS = [0, -362, -737, -1112, -1487, -1862, -2224, -2605];
+
+    const getMaxX = () => slider.offsetWidth - area.offsetWidth;
+
+    const snapTo = (target) => {
+      const clamped = Math.max(-getMaxX(), Math.min(0, target));
+      currentX = clamped;
+      slider.style.transition = 'transform 0.38s cubic-bezier(0.25,0.46,0.45,0.94)';
+      slider.style.transform = `translateX(${clamped}px)`;
+      setTimeout(() => { slider.style.transition = ''; }, 400);
+    };
+
+    area.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      startX = e.clientX - currentX;
+      slider.style.transition = '';
+      area.setPointerCapture(e.pointerId);
+      area.classList.add('grabbing');
+      const hint = document.getElementById('tabiDragHint');
+      if (hint) hint.classList.add('hidden');
+    });
+    area.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const x = e.clientX - startX;
+      currentX = Math.max(-getMaxX(), Math.min(0, x));
+      slider.style.transform = `translateX(${currentX}px)`;
+    });
+    const endDrag = () => {
+      if (!isDragging) return;
+      isDragging = false;
+      area.classList.remove('grabbing');
+      // 最も近い車廂位置へスナップ
+      const nearest = SNAPS.reduce((a, b) =>
+        Math.abs(b - currentX) < Math.abs(a - currentX) ? b : a
+      );
+      snapTo(nearest);
+    };
+    ['pointerup', 'pointercancel'].forEach(ev => area.addEventListener(ev, endDrag));
+  })();
+
+</script>
+
+<!-- ====== 探検マップ ====== -->
+<section class="map-section" id="sec-map">
+
+  <img class="map-leaf map-leaf-tl" src="img/leaf1.png" alt="">
+  <img class="map-leaf map-leaf-tr" src="img/leaf1.png" alt="">
+  <img class="map-leaf map-leaf-bl" src="img/leaf1.png" alt="">
+  <img class="map-leaf map-leaf-br" src="img/leaf1.png" alt="">
+
+  <h2 class="map-title">アンダの森<br>探検マップ</h2>
+  <p class="map-sub">お気に入りの場所を探してみよう！</p>
+
+  <div class="map-frame-wrap">
+    <div class="map-frame" id="mapThumb" style="cursor:pointer;">
+      <img class="map-img" id="mapImgA" src="img/螢幕擷取畫面 2026-05-20 085123.png" alt="アンダの森 探検マップ" style="width:100%;display:block;">
+      <img class="map-img" id="mapImgB" src="img/螢幕擷取畫面 2026-05-20 155032.png" alt="アンダの森 詳細マップ" style="width:100%;display:none;">
+    </div>
+  </div>
+
+  <img class="map-grass" src="img/草.png" alt="">
+</section>
+
+<script>
+  // 地図切替（map section の後に配置）
+  (() => {
+    const thumb = document.getElementById('mapThumb');
+    const imgA = document.getElementById('mapImgA');
+    const imgB = document.getElementById('mapImgB');
+    let showingB = false;
+    thumb.onclick = () => {
+      showingB = !showingB;
+      imgA.style.display = showingB ? 'none' : 'block';
+      imgB.style.display = showingB ? 'block' : 'none';
+    };
+  })();
+</script>
+
+<!-- ====== FOOTER ====== -->
+<footer style="padding:0;background:none;overflow:hidden;position:relative;">
+  <img src="img/フッター.png" alt="フッター" style="width:100%;display:block;">
+  <!-- 第1行 左 -->
+  <a href="https://www.andaresort.jp/?_ga=2.259026953.2056081897.1783086401-1358070826.1777639941&_gac=1.146941509.1783087286.CjwKCAjwu53SBhAhEiwAJzSLNjxAYTRRw-XLC3aQKTUCE8aKfFzFLb-k02NAMvaRWIyzqzUfoYA0-RoCLioQAvD_BwE"
+     target="_blank" rel="noopener"
+     style="position:absolute;top:11%;left:0;width:50%;height:11%;display:block;"></a>
+  <!-- 第1行 右 -->
+  <a href="https://www.andanomori.jp/"
+     target="_blank" rel="noopener"
+     style="position:absolute;top:11%;left:50%;width:50%;height:11%;display:block;"></a>
+  <!-- 第2行 左 -->
+  <a href="https://www.andanoouchi.jp/"
+     target="_blank" rel="noopener"
+     style="position:absolute;top:22%;left:0;width:50%;height:11%;display:block;"></a>
+  <!-- 第2行 右 -->
+  <a href="https://www.kazenokaori.jp/?_gl=1*11pmdd8*_gcl_aw*R0NMLjE3ODMwODk2MzMuQ2p3S0NBand1NTNTQmhBaEVpd0FKelNMTmp4QVlUUlJ3LVhMQzNhUUtUVUNFOGFLZkZ6RkxiLWswMk5BTXZhUldJeXpxelVmb1lBMC1Sb0NMaW9RQXZEX0J3RQ..*_gcl_au*NDM2MjI5NTM3LjE3Nzc2Mzk5NDE.*_ga*MTM1ODA3MDgyNi4xNzc3NjM5OTQx*_ga_4WV0MN0H3Q*czE3ODMwODk1OTYkbzIwJGcxJHQxNzgzMDg5NjczJGo2MCRsMCRoOTc4MjkxNzU."
+     target="_blank" rel="noopener"
+     style="position:absolute;top:22%;left:50%;width:50%;height:11%;display:block;"></a>
+  <!-- 第3行 左 -->
+  <a href="https://www.kazenokaori.jp/mori/?_gl=1*1quv42c*_gcl_aw*R0NMLjE3ODMwODk2MzMuQ2p3S0NBand1NTNTQmhBaEVpd0FKelNMTmp4QVlUUlJ3LVhMQzNhUUtUVUNFOGFLZkZ6RkxiLWswMk5BTXZhUldJeXpxelVmb1lBMC1Sb0NMaW9RQXZEX0J3RQ..*_gcl_au*NDM2MjI5NTM3LjE3Nzc2Mzk5NDE.*_ga*MTM1ODA3MDgyNi4xNzc3NjM5OTQx*_ga_4WV0MN0H3Q*czE3ODMwODk1OTYkbzIwJGcxJHQxNzgzMDg5NjczJGo2MCRsMCRoOTc4MjkxNzU."
+     target="_blank" rel="noopener"
+     style="position:absolute;top:33%;left:0;width:50%;height:11%;display:block;"></a>
+  <!-- 第3行 右 -->
+  <a href="https://www.andamonogatari.jp/"
+     target="_blank" rel="noopener"
+     style="position:absolute;top:33%;left:50%;width:50%;height:11%;display:block;"></a>
+  <!-- 第4行 左 -->
+  <a href="https://www.welovedogs.jp/hotel/"
+     target="_blank" rel="noopener"
+     style="position:absolute;top:44%;left:0;width:50%;height:11%;display:block;"></a>
+  <!-- 第4行 右 -->
+  <a href="https://www.ubudnomori.jp/"
+     target="_blank" rel="noopener"
+     style="position:absolute;top:44%;left:50%;width:50%;height:11%;display:block;"></a>
+  <!-- 第5行 左 -->
+  <a href="https://www.welovedogs.jp/station/"
+     target="_blank" rel="noopener"
+     style="position:absolute;top:55%;left:0;width:50%;height:11%;display:block;"></a>
+  <!-- 第6行 左 -->
+  <a href="https://www.hotel-paselaliving.jp/"
+     target="_blank" rel="noopener"
+     style="position:absolute;top:66%;left:0;width:50%;height:11%;display:block;"></a>
+  <!-- 第7行 左 -->
+  <a href="https://www.andanomoritendo.jp/"
+     target="_blank" rel="noopener"
+     style="position:absolute;top:77%;left:0;width:50%;height:10%;display:block;"></a>
+</footer>
+
+<script>
+  const track = document.getElementById('mankiTrack');
+  const cards = document.querySelectorAll('.manki-card');
+  let current = 0;
+  const total = cards.length;
+
+  function goTo(index) {
+    current = (index + total) % total;
+    track.style.transform = `translateX(-${current * 100}%)`;
+  }
+
+  document.getElementById('mankiPrev').addEventListener('click', () => goTo(current - 1));
+  document.getElementById('mankiNext').addEventListener('click', () => goTo(current + 1));
+
+  // タッチスワイプ対応
+  let startX = 0;
+  track.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, {passive:true});
+  track.addEventListener('touchend', e => {
+    const diff = startX - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 40) goTo(diff > 0 ? current + 1 : current - 1);
+  }, {passive:true});
+</script>
+</body>
+</html>
